@@ -1,0 +1,236 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --void: #05060a;
+  --graphite: #0a0d14;
+  --fog: #0d1019;
+  --amber: #ffb347;
+  --amber-bright: #ffc46b;
+  --gold: #ffd27f;
+  --ice: #7fd1ff;
+  --chrome: #c8d0dc;
+  --white: #f4f6fb;
+  --text-dim: #9aa3b5;
+  --text-mute: #5b6478;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  background: var(--void);
+  /* Lenis drives scrolling; disable native smooth-scroll */
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--void);
+  color: var(--white);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hide native cursor on devices with a fine pointer (custom cursor takes over) */
+@media (pointer: fine) {
+  body { cursor: none; }
+  a, button { cursor: none; }
+}
+
+::selection {
+  background: rgba(255, 179, 71, 0.28);
+  color: var(--white);
+}
+
+/* Scrollbar — minimal */
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ------------------------------------------------------------------------- */
+/*  TYPOGRAPHY HELPERS                                                        */
+/* ------------------------------------------------------------------------- */
+.font-mono { font-family: var(--font-mono); }
+.font-sans { font-family: var(--font-sans); }
+
+.label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.label-dim {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.display {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+.body-text {
+  font-family: var(--font-sans);
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.amber-glow { text-shadow: 0 0 24px rgba(255, 179, 71, 0.45); }
+
+/* ------------------------------------------------------------------------- */
+/*  GLASS / OBSIDIAN PANELS                                                   */
+/* ------------------------------------------------------------------------- */
+.obsidian-panel {
+  background: linear-gradient(160deg, rgba(17, 21, 31, 0.66), rgba(7, 9, 16, 0.78));
+  border: 1px solid rgba(200, 208, 220, 0.1);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.amber-border { border-color: rgba(255, 179, 71, 0.4) !important; }
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  padding: 0.28rem 0.6rem;
+  border-radius: 7px;
+  border: 1px solid rgba(200, 208, 220, 0.16);
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.3s ease;
+}
+.chip:hover {
+  border-color: rgba(255, 179, 71, 0.5);
+  color: var(--amber-bright);
+}
+
+/* ------------------------------------------------------------------------- */
+/*  LAYOUT                                                                    */
+/* ------------------------------------------------------------------------- */
+.section-pad {
+  padding-left: clamp(1.25rem, 6vw, 7rem);
+  padding-right: clamp(1.25rem, 6vw, 7rem);
+}
+
+/* The fixed WebGL stage sits behind everything but stays interactive
+   (project worlds are clickable). DOM content above is pass-through except
+   for elements explicitly marked .interactive / pointer-events-auto. */
+.scene-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+/* Scrollable content overlay — transparent to pointer by default so clicks
+   reach the 3D worlds; wheel/touch still scroll the window (Lenis). */
+.scroll-content {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.interactive,
+.scroll-content a,
+.scroll-content button,
+.scroll-content input,
+.scroll-content textarea {
+  pointer-events: auto;
+}
+
+/* Each scroll panel is a full-viewport beat */
+.beat {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  CUSTOM CURSOR                                                             */
+/* ------------------------------------------------------------------------- */
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 38px; height: 38px;
+  border: 1.5px solid rgba(255, 179, 71, 0.7);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+  box-shadow: 0 0 18px rgba(255, 179, 71, 0.35);
+}
+.cursor-ring.hover {
+  width: 64px; height: 64px;
+  background: rgba(255, 179, 71, 0.1);
+  border-color: rgba(255, 196, 107, 0.9);
+}
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 5px; height: 5px;
+  background: var(--amber-bright);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  BOOT SEQUENCE                                                             */
+/* ------------------------------------------------------------------------- */
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--void);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+}
+
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.blink { animation: blink 1s steps(1) infinite; }
+
+@keyframes eq {
+  from { transform: scaleY(0.35); }
+  to   { transform: scaleY(1);    }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Reduced motion: calm everything down */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.1ms !important; }
+}
+
+/* Fade-mask helpers for text reveals */
+.reveal-mask { overflow: hidden; }
