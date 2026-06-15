@@ -37,46 +37,84 @@ function RolesRotator() {
 }
 
 // --------------------------------------------------------------------------
-function BallsIntro() {
-  const balls = Array.from({ length: 24 }, (_, i) => {
-    const angle = (i / 24) * Math.PI * 2;
-    const radius = 80;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    return { id: i, x, y, delay: i * 0.03 };
-  });
-
+//  HERO (Identity Core) helpers — god-ray beam + stat icons
+// --------------------------------------------------------------------------
+function HeroLight() {
   return (
-    <div className="relative h-96 w-full flex items-center justify-center mb-8">
-      <div className="relative w-80 h-80">
-        {balls.map((ball) => (
-          <motion.div
-            key={ball.id}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: ball.delay, duration: 0.6, ease: "easeOut" }}
-            className="absolute"
-            style={{
-              left: "50%",
-              top: "50%",
-              transform: `translate(calc(-50% + ${ball.x}px), calc(-50% + ${ball.y}px))`,
-            }}
-          >
-            <div
-              className="rounded-full"
-              style={{
-                width: "16px",
-                height: "16px",
-                background: `hsl(${(ball.id / 24) * 360}, 100%, 55%)`,
-                boxShadow: `0 0 12px hsl(${(ball.id / 24) * 360}, 100%, 55%), inset 0 2px 4px rgba(255,255,255,0.3)`,
-              }}
-            />
-          </motion.div>
-        ))}
-      </div>
+    <div className="hero-light" aria-hidden>
+      <div className="hero-light__rays" />
+      <div className="hero-light__glow" />
+      <div className="hero-light__core" />
     </div>
   );
 }
+
+const iconProps = {
+  width: 26,
+  height: 26,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.4,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+function IconExperience() {
+  return (
+    <svg {...iconProps}>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4h6v3H9z" />
+      <path d="M8.6 13.4l2.4 2.4 4.4-4.9" />
+    </svg>
+  );
+}
+function IconFullStack() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 3l9 4.8-9 4.8-9-4.8L12 3z" />
+      <path d="M3 12l9 4.8 9-4.8" />
+      <path d="M3 16.4l9 4.8 9-4.8" />
+    </svg>
+  );
+}
+function IconAI() {
+  return (
+    <svg {...iconProps}>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.6" />
+      <path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3" />
+      <text
+        x="12"
+        y="14.4"
+        fontSize="6.4"
+        textAnchor="middle"
+        fill="currentColor"
+        stroke="none"
+        fontFamily="monospace"
+        fontWeight="600"
+      >
+        AI
+      </text>
+    </svg>
+  );
+}
+function IconDistributed() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="5" r="2.1" />
+      <circle cx="5" cy="19" r="2.1" />
+      <circle cx="19" cy="19" r="2.1" />
+      <path d="M12 7.1v3.4M12 10.5L6.4 16.9M12 10.5l5.6 6.4" />
+    </svg>
+  );
+}
+
+const HERO_STATS = [
+  { icon: <IconExperience />, value: "2+ YEARS", sub: "EXPERIENCE" },
+  { icon: <IconFullStack />, value: "FULL STACK", sub: "ENGINEERING" },
+  { icon: <IconAI />, value: "ML/AI SYSTEMS", sub: "FOCUS" },
+  { icon: <IconDistributed />, value: "DISTRIBUTED", sub: "SYSTEMS" },
+];
 
 // --------------------------------------------------------------------------
 function AIFace() {
@@ -239,39 +277,58 @@ export default function Overlay() {
     <div className="scroll-content">
       {/* ============ 01 IDENTITY CORE ============ */}
       <Beat id="identity">
-        <SectionLabel index="01">Identity Core</SectionLabel>
-        <Reveal>
-          <BallsIntro />
-        </Reveal>
-        <Reveal delay={0.15}>
-          <div className="font-mono text-lg md:text-2xl mt-6 text-ink-dim text-center">
-            <span className="text-ink-mute">&gt;</span> <RolesRotator />
-          </div>
-        </Reveal>
-        <Reveal delay={0.3}>
-          <div className="inline-flex items-center gap-2.5 mt-7 px-4 py-2 obsidian-panel whitespace-nowrap">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber opacity-60" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber" />
-            </span>
-            <span className="label text-[0.6rem] sm:text-[0.7rem]">{IDENTITY.status}</span>
-          </div>
-        </Reveal>
-        <Reveal delay={0.45}>
-          <div className="flex flex-wrap gap-x-8 gap-y-3 mt-9">
-            {IDENTITY.stats.map((s) => (
-              <div key={s.label}>
-                <div className="font-mono text-sm text-amber">{s.value}</div>
-                <div className="label-dim mt-0.5">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-        <Reveal delay={0.7}>
-          <div className="label-dim mt-14 flex items-center gap-2 animate-pulse-amber">
-            SCROLL TO ENTER <span className="text-amber">↓</span>
-          </div>
-        </Reveal>
+        <HeroLight />
+        <div className="relative z-10">
+          <SectionLabel index="01">Identity Core</SectionLabel>
+          <Reveal delay={0.05}>
+            <h1 className="hero-name">
+              ASWATH
+              <br />
+              KRISHNA
+            </h1>
+          </Reveal>
+          <Reveal delay={0.18}>
+            <div className="hero-role mt-5 text-ink-mute">
+              <span className="text-ink-mute">&gt;</span> <RolesRotator />
+            </div>
+          </Reveal>
+          <Reveal delay={0.3}>
+            <div className="inline-flex items-center gap-2.5 mt-7 px-4 py-2 obsidian-panel whitespace-nowrap">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber" />
+              </span>
+              <span className="label text-[0.6rem] sm:text-[0.7rem]">{IDENTITY.status}</span>
+            </div>
+          </Reveal>
+          <Reveal delay={0.45}>
+            <div className="flex items-start mt-10">
+              {HERO_STATS.map((s, i) => (
+                <div
+                  key={s.sub}
+                  className={`flex flex-col gap-2 ${i === 0 ? "pr-6" : "px-6"} ${
+                    i > 0 ? "border-l border-white/10" : ""
+                  }`}
+                >
+                  <span className="text-amber">{s.icon}</span>
+                  <span className="hero-stat-value">{s.value}</span>
+                  <span className="label-dim">{s.sub}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={0.6}>
+            <div className="mt-10">
+              <div className="font-mono text-sm text-amber tracking-[0.08em]">CSULB • MS CS</div>
+              <div className="label-dim mt-1.5">EDUCATION</div>
+            </div>
+          </Reveal>
+          <Reveal delay={0.75}>
+            <div className="label-dim mt-12 flex items-center gap-3 animate-pulse-amber">
+              SCROLL TO EXPLORE <span className="text-amber">↓</span>
+            </div>
+          </Reveal>
+        </div>
       </Beat>
 
       {/* ============ 02 SYSTEM PROFILE ============ */}
@@ -476,8 +533,6 @@ function ContactBeat() {
                       copyEmail();
                     }
                   }}
-                  onMouseEnter={() => setCursorHover(true)}
-                  onMouseLeave={() => setCursorHover(false)}
                   className="group interactive transition-all duration-300"
                   style={{
                     border: `2px solid ${borderColor}20`,

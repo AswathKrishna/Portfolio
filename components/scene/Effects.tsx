@@ -22,11 +22,11 @@ export default function Effects() {
     <EffectComposer multisampling={quality === "high" ? 2 : 0} enableNormalPass={false}>
       {q.bloom ? (
         <Bloom
-          intensity={quality === "high" ? 0.9 : 0.65}
-          luminanceThreshold={0.18}
-          luminanceSmoothing={0.85}
+          intensity={quality === "high" ? 0.55 : 0.42}
+          luminanceThreshold={0.32}
+          luminanceSmoothing={0.9}
           mipmapBlur
-          radius={0.72}
+          radius={0.6}
         />
       ) : (
         <></>

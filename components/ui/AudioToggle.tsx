@@ -23,7 +23,7 @@ export default function AudioToggle() {
         getAudio().blip(audioOn ? 440 : 660);
         toggleAudio();
       }}
-      className="fixed bottom-5 left-5 z-50 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 obsidian-panel interactive group"
+      className="fixed bottom-5 right-5 z-50 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 obsidian-panel interactive group"
       aria-label={audioOn ? "Mute ambient sound" : "Enable ambient sound"}
     >
       {/* animated equalizer bars */}

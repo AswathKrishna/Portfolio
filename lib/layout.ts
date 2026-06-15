@@ -57,14 +57,26 @@ export function lerpVec(a: Vec3, b: Vec3, t: number): Vec3 {
 }
 
 // Given global scroll 0..1, return interpolated camera pos + look.
+// Writes into module-level scratch arrays so the per-frame camera rig does
+// ZERO allocation — no GC hitches / micro-stutter while scrolling.
+const _pos: Vec3 = [0, 0, 0];
+const _look: Vec3 = [0, 0, 0];
+const _camOut = { pos: _pos, look: _look };
 export function cameraAt(scroll: number): { pos: Vec3; look: Vec3 } {
   const f = scroll * (SECTION_COUNT - 1);
   const i = Math.min(SECTION_COUNT - 2, Math.floor(f));
   const t = smoothstep(0, 1, f - i);
-  return {
-    pos: lerpVec(CAM_POS[i], CAM_POS[i + 1], t),
-    look: lerpVec(CAM_LOOK[i], CAM_LOOK[i + 1], t),
-  };
+  const a = CAM_POS[i];
+  const b = CAM_POS[i + 1];
+  const la = CAM_LOOK[i];
+  const lb = CAM_LOOK[i + 1];
+  _pos[0] = a[0] + (b[0] - a[0]) * t;
+  _pos[1] = a[1] + (b[1] - a[1]) * t;
+  _pos[2] = a[2] + (b[2] - a[2]) * t;
+  _look[0] = la[0] + (lb[0] - la[0]) * t;
+  _look[1] = la[1] + (lb[1] - la[1]) * t;
+  _look[2] = la[2] + (lb[2] - la[2]) * t;
+  return _camOut;
 }
 
 // Local 0..1 progress for a given section, plus a -1..1 "centeredness"

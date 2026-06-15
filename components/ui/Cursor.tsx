@@ -18,17 +18,22 @@ export default function Cursor() {
       target.current.x = e.clientX;
       target.current.y = e.clientY;
       if (dot.current) {
-        dot.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+        dot.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
       }
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
     let raf = 0;
-    const loop = () => {
-      ringPos.current.x += (target.current.x - ringPos.current.x) * 0.18;
-      ringPos.current.y += (target.current.y - ringPos.current.y) * 0.18;
+    let prev = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min((now - prev) / 1000, 0.05);
+      prev = now;
+      // Frame-rate-independent follow — snappy yet smooth on any refresh rate.
+      const k = 1 - Math.exp(-32 * dt);
+      ringPos.current.x += (target.current.x - ringPos.current.x) * k;
+      ringPos.current.y += (target.current.y - ringPos.current.y) * k;
       if (ring.current) {
-        ring.current.style.transform = `translate(${ringPos.current.x}px, ${ringPos.current.y}px) translate(-50%, -50%)`;
+        ring.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
       }
       raf = requestAnimationFrame(loop);
     };
