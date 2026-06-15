@@ -20,7 +20,16 @@
       "Bash(git init *)",
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
-      "Bash(rm -rf /Users/aswathhh/Portfolio/.git)"
+      "Bash(rm -rf /Users/aswathhh/Portfolio/.git)",
+      "Bash(npm cache *)",
+      "Bash(npm run dev > /tmp/dev-server.log 2>&1 & *)",
+      "Bash(curl -s http://localhost:3003)",
+      "Bash(mkdir -p /Users/aswathhh/Portfolio/.claude)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "mcp__Claude_in_Chrome__navigate",
+      "mcp__Claude_in_Chrome__computer",
+      "mcp__Claude_in_Chrome__read_console_messages",
+      "mcp__Claude_in_Chrome__browser_batch"
     ]
   }
 }

@@ -37,13 +37,109 @@ function RolesRotator() {
 }
 
 // --------------------------------------------------------------------------
+function BallsIntro() {
+  const balls = Array.from({ length: 24 }, (_, i) => {
+    const angle = (i / 24) * Math.PI * 2;
+    const radius = 80;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    return { id: i, x, y, delay: i * 0.03 };
+  });
+
+  return (
+    <div className="relative h-96 w-full flex items-center justify-center mb-8">
+      <div className="relative w-80 h-80">
+        {balls.map((ball) => (
+          <motion.div
+            key={ball.id}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: ball.delay, duration: 0.6, ease: "easeOut" }}
+            className="absolute"
+            style={{
+              left: "50%",
+              top: "50%",
+              transform: `translate(calc(-50% + ${ball.x}px), calc(-50% + ${ball.y}px))`,
+            }}
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: "16px",
+                height: "16px",
+                background: `hsl(${(ball.id / 24) * 360}, 100%, 55%)`,
+                boxShadow: `0 0 12px hsl(${(ball.id / 24) * 360}, 100%, 55%), inset 0 2px 4px rgba(255,255,255,0.3)`,
+              }}
+            />
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// --------------------------------------------------------------------------
+function AIFace() {
+  const stars = Array.from({ length: 15 }, (_, i) => {
+    const centerX = 0;
+    const centerY = 0;
+    const angle = (i / 15) * Math.PI * 2;
+    const radius = 40 + (i % 3) * 15;
+    return {
+      id: i,
+      x: centerX + Math.cos(angle) * radius,
+      y: centerY + Math.sin(angle) * radius,
+      size: i === 0 || i === 1 ? 6 : i === 2 ? 8 : 3,
+      delay: i * 0.05,
+    };
+  });
+
+  return (
+    <div className="relative w-48 h-48 flex items-center justify-center">
+      <div className="absolute inset-0 rounded-full border border-amber/20" />
+      {stars.map((star) => (
+        <motion.div
+          key={star.id}
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: star.delay, duration: 0.5 }}
+          className="absolute"
+          style={{
+            left: "50%",
+            top: "50%",
+            transform: `translate(calc(-50% + ${star.x}px), calc(-50% + ${star.y}px))`,
+          }}
+        >
+          <div
+            className="rounded-full"
+            style={{
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              background: "var(--amber-bright)",
+              boxShadow: `0 0 ${star.size * 2}px var(--amber-bright)`,
+            }}
+          />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// --------------------------------------------------------------------------
 function ExperienceCard({ exp, idx }: { exp: (typeof EXPERIENCE)[number]; idx: number }) {
   const [open, setOpen] = useState(idx === 0);
+  const colors = ["#ffb347", "#ffc46b", "#ffd27f", "#7fd1ff"];
+  const accentColor = colors[idx % colors.length];
+
   return (
-    <Reveal delay={idx * 0.08} className="obsidian-panel p-6 md:p-7 mb-5">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+    <Reveal delay={idx * 0.08} className="mb-6">
+      <div className="relative pl-8 border-l-2 border-amber/30">
+        <div
+          className="absolute -left-3 top-0 w-4 h-4 rounded-full"
+          style={{ background: accentColor, boxShadow: `0 0 12px ${accentColor}` }}
+        />
         <div>
-          <div className="flex items-center gap-3 mb-1">
+          <div className="flex items-center gap-3 mb-2">
             <span
               className={`chip ${exp.type === "CURRENT" ? "amber-border text-amber" : ""}`}
             >
@@ -55,50 +151,49 @@ function ExperienceCard({ exp, idx }: { exp: (typeof EXPERIENCE)[number]; idx: n
           <div className="label-dim mt-1">
             {exp.period} · {exp.location}
           </div>
-        </div>
-      </div>
 
-      <p className="body-text text-sm mt-4">{exp.summary}</p>
+          <p className="body-text text-sm mt-3">{exp.summary}</p>
 
-      {/* metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-        {exp.metrics.map((m) => (
-          <div key={m.label} className="border border-white/5 rounded-lg p-3 bg-white/[0.02]">
-            <div className="font-mono text-xl text-amber amber-glow">{m.value}</div>
-            <div className="label-dim mt-1 leading-tight">{m.label}</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            {exp.metrics.map((m) => (
+              <div key={m.label}>
+                <div className="font-mono text-lg text-amber amber-glow">{m.value}</div>
+                <div className="label-dim mt-1 leading-tight">{m.label}</div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="label-dim hover:text-amber transition-colors mt-5 interactive"
-      >
-        {open ? "− HIDE DETAILS" : "+ VIEW DETAILS"}
-      </button>
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className="label-dim hover:text-amber transition-colors mt-4 interactive"
+          >
+            {open ? "− HIDE DETAILS" : "+ VIEW DETAILS"}
+          </button>
 
-      <motion.div
-        initial={false}
-        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-        transition={{ duration: 0.4 }}
-        className="overflow-hidden"
-      >
-        <ul className="mt-4 space-y-2">
-          {exp.bullets.map((b, i) => (
-            <li key={i} className="flex gap-3 body-text text-sm">
-              <span className="text-amber mt-1">›</span>
-              <span>{b}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap gap-2 mt-4">
-          {exp.tech.map((t) => (
-            <span key={t} className="chip">
-              {t}
-            </span>
-          ))}
+          <motion.div
+            initial={false}
+            animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+            transition={{ duration: 0.4 }}
+            className="overflow-hidden"
+          >
+            <ul className="mt-4 space-y-2">
+              {exp.bullets.map((b, i) => (
+                <li key={i} className="flex gap-3 body-text text-sm">
+                  <span className="text-amber mt-1">›</span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2 mt-4">
+              {exp.tech.map((t) => (
+                <span key={t} className="chip">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </Reveal>
   );
 }
@@ -146,14 +241,10 @@ export default function Overlay() {
       <Beat id="identity">
         <SectionLabel index="01">Identity Core</SectionLabel>
         <Reveal>
-          <h1 className="display text-5xl sm:text-7xl md:text-8xl text-ink-white leading-[0.95]">
-            ASWATH
-            <br />
-            KRISHNA
-          </h1>
+          <BallsIntro />
         </Reveal>
         <Reveal delay={0.15}>
-          <div className="font-mono text-lg md:text-2xl mt-6 text-ink-dim">
+          <div className="font-mono text-lg md:text-2xl mt-6 text-ink-dim text-center">
             <span className="text-ink-mute">&gt;</span> <RolesRotator />
           </div>
         </Reveal>
@@ -184,32 +275,39 @@ export default function Overlay() {
       </Beat>
 
       {/* ============ 02 SYSTEM PROFILE ============ */}
-      <Beat id="profile" align="right">
-        <SectionLabel index="02">System Profile</SectionLabel>
-        <div className="space-y-5">
-          {PROFILE.lines.map((line, i) => (
-            <Reveal key={i} delay={i * 0.08}>
-              <p
-                className={
-                  i === 0
-                    ? "font-sans italic text-xl md:text-2xl text-ink-white leading-relaxed"
-                    : "body-text text-base"
-                }
-              >
-                {line}
-              </p>
+      <Beat id="profile" align="left">
+        <div className="flex items-center gap-12 w-full">
+          <Reveal>
+            <AIFace />
+          </Reveal>
+          <div className="flex-1">
+            <SectionLabel index="02">System Profile</SectionLabel>
+            <div className="space-y-5">
+              {PROFILE.lines.map((line, i) => (
+                <Reveal key={i} delay={i * 0.08}>
+                  <p
+                    className={
+                      i === 0
+                        ? "font-sans italic text-xl md:text-2xl text-ink-white leading-relaxed"
+                        : "body-text text-base"
+                    }
+                  >
+                    {line}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+            <Reveal delay={0.3}>
+              <div className="flex flex-wrap gap-2 mt-7">
+                {PROFILE.pillars.map((p) => (
+                  <span key={p} className="chip">
+                    {p}
+                  </span>
+                ))}
+              </div>
             </Reveal>
-          ))}
-        </div>
-        <Reveal delay={0.3}>
-          <div className="flex flex-wrap gap-2 mt-7 justify-end">
-            {PROFILE.pillars.map((p) => (
-              <span key={p} className="chip">
-                {p}
-              </span>
-            ))}
           </div>
-        </Reveal>
+        </div>
       </Beat>
 
       {/* ============ 03 ENGINEERING JOURNEY ============ */}
@@ -361,33 +459,60 @@ function ContactBeat() {
           </p>
         </Reveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {panels.map((p, i) => (
-            <Reveal key={p.label} delay={i * 0.08}>
-              <a
-                href={p.href}
-                target={p.href.startsWith("http") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                download={p.download}
-                onClick={(e) => {
-                  if (p.action === "copy") {
-                    e.preventDefault();
-                    copyEmail();
-                  }
-                }}
-                onMouseEnter={() => setCursorHover(true)}
-                onMouseLeave={() => setCursorHover(false)}
-                className="obsidian-panel p-6 flex flex-col items-center gap-2 interactive group hover:-translate-y-1 transition-transform duration-300 h-full"
-              >
-                <span className="label group-hover:text-amber-bright transition-colors">
-                  {p.label}
-                </span>
-                <span className="font-mono text-xs text-ink-dim break-all">
-                  {p.action === "copy" && copied ? "COPIED ✓" : p.value}
-                </span>
-              </a>
-            </Reveal>
-          ))}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {panels.map((p, i) => {
+            const borderColors = ["#ffb347", "#ffc46b", "#ffd27f", "#7fd1ff"];
+            const borderColor = borderColors[i];
+            return (
+              <Reveal key={p.label} delay={i * 0.08}>
+                <a
+                  href={p.href}
+                  target={p.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  download={p.download}
+                  onClick={(e) => {
+                    if (p.action === "copy") {
+                      e.preventDefault();
+                      copyEmail();
+                    }
+                  }}
+                  onMouseEnter={() => setCursorHover(true)}
+                  onMouseLeave={() => setCursorHover(false)}
+                  className="group interactive transition-all duration-300"
+                  style={{
+                    border: `2px solid ${borderColor}20`,
+                    borderRadius: "12px",
+                    padding: "2rem",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    position: "relative",
+                    overflow: "hidden",
+                  }}
+                  onMouseEnter={(e) => {
+                    const el = e.currentTarget;
+                    el.style.borderColor = borderColor + "80";
+                    el.style.background = `${borderColor}10`;
+                    setCursorHover(true);
+                  }}
+                  onMouseLeave={(e) => {
+                    const el = e.currentTarget;
+                    el.style.borderColor = borderColor + "20";
+                    el.style.background = "transparent";
+                    setCursorHover(false);
+                  }}
+                >
+                  <span className="label group-hover:text-amber-bright transition-colors">
+                    {p.label}
+                  </span>
+                  <span className="font-mono text-xs text-ink-dim break-all">
+                    {p.action === "copy" && copied ? "COPIED ✓" : p.value}
+                  </span>
+                </a>
+              </Reveal>
+            );
+          })}
         </div>
 
         <Reveal delay={0.4}>

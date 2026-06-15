@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/lib/store";
+import Plexus from "./Plexus";
+
+// Light holographic palette for the loading screen
+const INK = "#2b3140";
+const SLATE = "#5a6376";
 
 const BOOT_LINES = [
   "MOUNTING NEURAL CORE",
@@ -93,63 +98,96 @@ export default function Boot() {
           exit={{ opacity: 0 }}
           animate={{ opacity: hide ? 0 : 1 }}
           transition={{ duration: 0.6 }}
+          style={{
+            background:
+              "radial-gradient(120% 120% at 50% 40%, #d2d6de 0%, #c3c8d1 55%, #aeb4c0 100%)",
+          }}
         >
-          {/* scanline sweep */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{
-              background:
-                "repeating-linear-gradient(0deg, transparent, transparent 2px, #ffb347 3px, transparent 4px)",
-            }}
-          />
+          {/* wireframe network backdrop */}
+          <Plexus />
 
-          <div className="relative w-full max-w-xl px-8">
-            {/* header */}
-            <div className="flex items-center justify-between mb-10">
-              <span className="label">AK_OS v1.0</span>
-              <button onClick={skip} className="label-dim hover:text-amber transition-colors interactive">
-                SKIP &rsaquo;
-              </button>
-            </div>
+          {/* top status bar */}
+          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 md:px-10 py-6 z-10">
+            <span
+              className="font-mono text-[0.7rem] tracking-[0.32em] uppercase"
+              style={{ color: SLATE }}
+            >
+              AK_OS v1.0
+            </span>
+            <button
+              onClick={skip}
+              className="font-mono text-[0.68rem] tracking-[0.28em] uppercase transition-colors interactive"
+              style={{ color: SLATE }}
+            >
+              SKIP &rsaquo;
+            </button>
+          </div>
 
+          <div className="relative z-10 w-full max-w-xl px-8 text-center">
             {phase === "load" && (
-              <div>
-                <div className="flex items-end justify-between">
-                  <span className="font-mono text-7xl md:text-8xl text-ink-white tabular-nums">
-                    {String(pct).padStart(3, "0")}
+              <div className="flex flex-col items-center">
+                <span
+                  className="font-mono text-7xl md:text-9xl tabular-nums leading-none"
+                  style={{
+                    color: INK,
+                    textShadow: "0 0 40px rgba(255,255,255,0.7)",
+                  }}
+                >
+                  {String(pct).padStart(3, "0")}
+                  <span className="text-3xl md:text-4xl align-top ml-2" style={{ color: SLATE }}>
+                    %
                   </span>
-                  <span className="label-dim mb-3">%</span>
-                </div>
-                <div className="mt-6 h-px w-full bg-white/10 overflow-hidden">
+                </span>
+                <div
+                  className="mt-8 h-[2px] w-64 md:w-80 overflow-hidden rounded-full"
+                  style={{ background: "rgba(43,49,64,0.12)" }}
+                >
                   <div
-                    className="h-full bg-amber transition-all duration-150"
-                    style={{ width: `${pct}%`, boxShadow: "0 0 12px #ffb347" }}
+                    className="h-full transition-all duration-150 rounded-full"
+                    style={{
+                      width: `${pct}%`,
+                      background: "#ffffff",
+                      boxShadow: "0 0 14px rgba(255,255,255,0.9)",
+                    }}
                   />
                 </div>
-                <div className="label-dim mt-4">INITIALIZING SYSTEM</div>
+                <div
+                  className="font-mono text-[0.68rem] tracking-[0.32em] uppercase mt-5"
+                  style={{ color: SLATE }}
+                >
+                  INITIALIZING SYSTEM
+                </div>
               </div>
             )}
 
             {(phase === "boot" || phase === "narrate") && (
-              <div className="font-mono text-sm space-y-2 min-h-[180px]">
+              <div className="font-mono text-sm space-y-2 min-h-[180px] max-w-md mx-auto text-left">
                 {BOOT_LINES.slice(0, lineIdx).map((l, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-3 text-ink-dim"
+                    className="flex items-center gap-3"
+                    style={{ color: SLATE }}
                   >
-                    <span className="text-amber">›</span>
+                    <span style={{ color: INK }}>›</span>
                     <span>{l}</span>
-                    <span className="ml-auto text-amber/70 text-xs">OK</span>
+                    <span className="ml-auto text-xs" style={{ color: "rgba(43,49,64,0.55)" }}>
+                      OK
+                    </span>
                   </motion.div>
                 ))}
 
                 {phase === "narrate" && (
-                  <div className="pt-8">
-                    <p className="text-ink-white text-base md:text-lg font-sans italic leading-relaxed">
+                  <div className="pt-8 text-center">
+                    <p
+                      className="text-base md:text-lg font-sans italic leading-relaxed"
+                      style={{ color: INK }}
+                    >
                       {narr}
-                      <span className="blink text-amber">▍</span>
+                      <span className="blink" style={{ color: INK }}>
+                        ▍
+                      </span>
                     </p>
                   </div>
                 )}
