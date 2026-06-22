@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp, revealRef } from "@/lib/store";
+import { getAudio } from "@/lib/audio";
 import Plexus from "./Plexus";
 
 // Dark palette for the loading screen — matches the rest of AK_OS (void black
@@ -11,25 +12,35 @@ const INK = "#f4f6fb"; // bright primary text (load counter, narrator)
 const SLATE = "#9aa3b5"; // dim secondary text / labels
 const AMBER = "#ffb347"; // warm accent
 
-const BOOT_LINES = [
-  "MOUNTING NEURAL CORE",
-  "CALIBRATING RENDER ENGINE",
-  "LOADING ENGINEERING MEMORY",
-  "ESTABLISHING DATA STREAMS",
-];
-
-const NARRATOR = "Every system begins with a single signal.";
-
 export default function Boot() {
   const setBooted = useApp((s) => s.setBooted);
-  const [phase, setPhase] = useState<"load" | "boot" | "narrate" | "done">("load");
+  const audioOn = useApp((s) => s.audioOn);
+  const [phase, setPhase] = useState<"gate" | "load" | "done">("gate");
   const [pct, setPct] = useState(0);
-  const [lineIdx, setLineIdx] = useState(0);
-  const [narr, setNarr] = useState("");
   const [hide, setHide] = useState(false);
   const [fast, setFast] = useState(false); // skip → quick fade, natural finish → slow fade
   const [black, setBlack] = useState(false); // veil the loading content to solid black first
   const skipped = useRef(false);
+  const began = useRef(false);
+
+  // Phase 0 — entry gate. Browsers block audible audio until a real user
+  // gesture, so the experience waits on a single click/tap/keypress. That
+  // gesture both kicks off the boot sequence AND starts the score, so the music
+  // is playing from the very first frame the visitor sees the scene.
+  const begin = () => {
+    if (began.current) return;
+    began.current = true;
+    if (audioOn) getAudio().start();
+    setPhase("load");
+  };
+
+  useEffect(() => {
+    if (phase !== "gate") return;
+    const onKey = () => begin();
+    window.addEventListener("keydown", onKey, { once: true });
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   // Phase 1 — load counter. Climbs 0 → 100 at a steady, linear rate: each tick
   // derives the percentage from real elapsed time (not random per-tick jumps),
@@ -45,37 +56,16 @@ export default function Boot() {
       setPct(Math.round(t * 100));
       if (t >= 1) {
         clearInterval(id);
-        advance = setTimeout(() => setPhase("boot"), 260);
+        // Loading complete → straight into the hero reveal (no boot-text screen).
+        advance = setTimeout(() => finish(), 260);
       }
     }, 16);
     return () => {
       clearInterval(id);
       clearTimeout(advance);
     };
-  }, [phase]);
-
-  // Phase 2 — boot lines
-  useEffect(() => {
-    if (phase !== "boot") return;
-    if (lineIdx >= BOOT_LINES.length) {
-      const t = setTimeout(() => setPhase("narrate"), 320);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => setLineIdx((i) => i + 1), 240);
-    return () => clearTimeout(t);
-  }, [phase, lineIdx]);
-
-  // Phase 3 — narrator typing
-  useEffect(() => {
-    if (phase !== "narrate") return;
-    if (narr.length < NARRATOR.length) {
-      const t = setTimeout(() => setNarr(NARRATOR.slice(0, narr.length + 1)), 38);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => finish(), 900);
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, narr]);
+  }, [phase]);
 
   const finish = () => {
     if (skipped.current) return;
@@ -114,12 +104,13 @@ export default function Boot() {
     <AnimatePresence>
       {!hide && (
         <motion.div
-          className="boot-screen"
+          className={`boot-screen${phase === "gate" ? " interactive" : ""}`}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           animate={{ opacity: hide ? 0 : 1 }}
           transition={{ duration: fast ? 0.4 : 1.6, ease: "easeInOut" }}
-          style={{ background: "#000" }}
+          style={{ background: "#000", cursor: phase === "gate" ? "pointer" : undefined }}
+          onClick={phase === "gate" ? begin : undefined}
         >
           {/* wireframe network backdrop */}
           <Plexus />
@@ -132,16 +123,43 @@ export default function Boot() {
             >
               AK_OS v1.0
             </span>
-            <button
-              onClick={skip}
-              className="font-mono text-[0.68rem] tracking-[0.28em] uppercase transition-colors interactive"
-              style={{ color: SLATE }}
-            >
-              SKIP &rsaquo;
-            </button>
+            {phase !== "gate" && (
+              <button
+                onClick={skip}
+                className="font-mono text-[0.68rem] tracking-[0.28em] uppercase transition-colors interactive"
+                style={{ color: SLATE }}
+              >
+                SKIP &rsaquo;
+              </button>
+            )}
           </div>
 
           <div className="relative z-10 w-full max-w-xl px-8 text-center">
+            {phase === "gate" && (
+              <motion.div
+                className="flex flex-col items-center"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, ease: "easeOut" }}
+              >
+                <motion.span
+                  className="font-mono text-3xl md:text-5xl tracking-[0.16em] uppercase leading-none"
+                  style={{ color: INK, textShadow: "0 0 44px rgba(255,179,71,0.4)" }}
+                  animate={{ opacity: [1, 0.5, 1] }}
+                  transition={{ duration: 2.4, ease: "easeInOut", repeat: Infinity }}
+                >
+                  Click to Begin <span style={{ color: AMBER }}>&rsaquo;</span>
+                </motion.span>
+                <div
+                  className="mt-7 flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.3em] uppercase"
+                  style={{ color: SLATE }}
+                >
+                  <span style={{ color: AMBER }}>♪</span>
+                  Best experienced with sound
+                </div>
+              </motion.div>
+            )}
+
             {phase === "load" && (
               <div className="flex flex-col items-center">
                 <span
@@ -175,40 +193,6 @@ export default function Boot() {
                 >
                   INITIALIZING SYSTEM
                 </div>
-              </div>
-            )}
-
-            {(phase === "boot" || phase === "narrate") && (
-              <div className="font-mono text-sm space-y-2 min-h-[180px] max-w-md mx-auto text-left">
-                {BOOT_LINES.slice(0, lineIdx).map((l, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-3"
-                    style={{ color: SLATE }}
-                  >
-                    <span style={{ color: AMBER }}>›</span>
-                    <span>{l}</span>
-                    <span className="ml-auto text-xs" style={{ color: "rgba(255,179,71,0.6)" }}>
-                      OK
-                    </span>
-                  </motion.div>
-                ))}
-
-                {phase === "narrate" && (
-                  <div className="pt-8 text-center">
-                    <p
-                      className="text-base md:text-lg font-sans italic leading-relaxed"
-                      style={{ color: INK }}
-                    >
-                      {narr}
-                      <span className="blink" style={{ color: INK }}>
-                        ▍
-                      </span>
-                    </p>
-                  </div>
-                )}
               </div>
             )}
           </div>

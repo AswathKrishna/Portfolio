@@ -70,7 +70,9 @@ export const useApp = create<AppState>((set) => ({
   isMobile: false,
   setIsMobile: (v) => set({ isMobile: v }),
 
-  audioOn: true,
+  // Music is OFF by default — it only starts once the visitor opts in via
+  // the audio toggle. Respects the "don't autoplay sound" expectation.
+  audioOn: false,
   toggleAudio: () => set((s) => ({ audioOn: !s.audioOn })),
 
   openProject: null,

@@ -631,20 +631,13 @@ export default function IdentityCore({ quality }: { quality: "high" | "mid" | "l
   const scale = quality === "high" ? 1.7 : quality === "mid" ? 1.45 : 1.2;
   const dust = quality === "high" ? 90 : quality === "mid" ? 60 : 35;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const g = group.current;
     if (!g) return;
     g.visible = scrollRef.current < 0.32;
     if (!g.visible) return;
-    // LOOK-AT: the whole cluster eases a few degrees toward the cursor, so the
-    // AK feels like it's gently facing you — presence, not a spin. Returns to
-    // neutral when the pointer is idle.
-    const dt = Math.min(delta, 0.05);
-    const tx = pointerActive.current ? -pointerRef.current.y * 0.1 : 0;
-    const ty = pointerActive.current ? pointerRef.current.x * 0.14 : 0;
-    const k = 1 - Math.exp(-3 * dt);
-    g.rotation.x += (tx - g.rotation.x) * k;
-    g.rotation.y += (ty - g.rotation.y) * k;
+    // The cluster stays at its neutral facing — no cursor look-at tilt. The
+    // beads still absorb/gather toward the pointer (handled in AKParticles).
   });
 
   return (

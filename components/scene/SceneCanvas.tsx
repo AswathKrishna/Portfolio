@@ -80,7 +80,12 @@ export default function SceneCanvas() {
           </Environment>
 
           <ambientLight intensity={0.18} color={HEX.chrome} />
-          <directionalLight position={[5, 8, 6]} intensity={0.6} color={HEX.amber} />
+          {/* Neutral cool key (was amber): the global warm directional was tinting
+              the Tech-Stack laptop's silver gold. Sections that should read warm
+              (hero monogram, astronaut) carry their own amber point lights + the
+              amber Environment, so they keep their glow without this one warming
+              the metal. */}
+          <directionalLight position={[5, 8, 6]} intensity={0.6} color={HEX.chrome} />
 
           <AmbientParticles count={q.particles} />
           {/* Visible star-dots for every section except the hero — fade in as

@@ -15,7 +15,7 @@ class AudioEngine {
 
   private readonly TRACK = "/audio/interstellar-theme.mp3";
   private readonly START_AT = 20; // seconds — skip the quiet intro
-  private readonly VOLUME = 0.4;
+  private readonly VOLUME = 0.16;
 
   private ensure() {
     if (this.ctx) return;

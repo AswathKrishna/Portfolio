@@ -576,7 +576,11 @@ export default function TechKeyboard3D({ quality }: { quality: "high" | "mid" | 
           <group ref={body} rotation={[0.34, 0, 0]}>
             {/* base / unibody */}
             <RoundedBox args={[BODY_W, BODY_H, BODY_D]} radius={0.13} smoothness={4} position={[0, 0, 0]}>
-              <meshStandardMaterial color="#c7ccd4" roughness={0.42} metalness={0.62} transparent />
+              {/* envMapIntensity 0 → the silver stays metallic (lit by the white
+                  point-light rig) but stops mirroring the scene's warm amber
+                  Environment, which is what made the yellow shimmer sweep across
+                  the body as the laptop bobs */}
+              <meshStandardMaterial color="#c7ccd4" roughness={0.42} metalness={0.62} envMapIntensity={0} transparent />
             </RoundedBox>
             {/* keyboard well — sized to exactly the key grid so the only dark
                 that shows is the thin gaps between caps; the metal body surrounds
@@ -601,7 +605,11 @@ export default function TechKeyboard3D({ quality }: { quality: "high" | "mid" | 
               <group ref={lid}>
                 {/* aluminium lid back */}
                 <RoundedBox args={[BODY_W, LID_T, BODY_D * 0.94]} radius={0.12} smoothness={4} position={[0, 0, (BODY_D * 0.94) / 2]}>
-                  <meshStandardMaterial color="#c7ccd4" roughness={0.42} metalness={0.62} transparent />
+                  {/* envMapIntensity 0 → the silver stays metallic (lit by the white
+                  point-light rig) but stops mirroring the scene's warm amber
+                  Environment, which is what made the yellow shimmer sweep across
+                  the body as the laptop bobs */}
+              <meshStandardMaterial color="#c7ccd4" roughness={0.42} metalness={0.62} envMapIntensity={0} transparent />
                 </RoundedBox>
                 {/* black screen bezel — matte so the display never z-fights with a sheen */}
                 <mesh position={[0, -LID_T / 2 - 0.002, (BODY_D * 0.94) / 2]} rotation={[Math.PI / 2, 0, 0]} raycast={() => null}>
