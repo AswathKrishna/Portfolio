@@ -63,10 +63,10 @@ export default function AmbientParticles({ count }: { count: number }) {
     const scales = new Float32Array(count);
     const seeds = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      // spread across the whole travel corridor
+      // spread across the whole travel corridor (now ~320 units deep)
       positions[i * 3 + 0] = (Math.random() - 0.5) * 60;
       positions[i * 3 + 1] = (Math.random() - 0.5) * 34;
-      positions[i * 3 + 2] = 14 - Math.random() * 215;
+      positions[i * 3 + 2] = 14 - Math.random() * 360;
       scales[i] = 0.18 + Math.random() * 0.5;
       seeds[i] = Math.random();
     }

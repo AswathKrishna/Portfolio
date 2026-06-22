@@ -73,8 +73,8 @@ export default function Plexus() {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < CONNECT_DIST) {
-            const alpha = (1 - dist / CONNECT_DIST) * 0.5;
-            ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+            const alpha = (1 - dist / CONNECT_DIST) * 0.45;
+            ctx.strokeStyle = `rgba(255,205,150,${alpha})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -87,12 +87,12 @@ export default function Plexus() {
       // nodes + floating numbers
       ctx.font = "10px 'JetBrains Mono', ui-monospace, monospace";
       for (const n of nodes) {
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillStyle = "rgba(255,215,160,0.85)";
         ctx.beginPath();
         ctx.arc(n.x, n.y, 1.4, 0, Math.PI * 2);
         ctx.fill();
         if (n.label) {
-          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.fillStyle = "rgba(255,205,150,0.4)";
           ctx.fillText(n.label, n.x + 5, n.y - 5);
         }
       }

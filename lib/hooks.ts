@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Lenis from "lenis";
-import { useApp, scrollRef, pointerRef, pointerVel, pointerActive } from "./store";
+import { useApp, scrollRef, pointerRef, pointerVel, pointerActive, regressRef } from "./store";
+import { SECTION_COUNT } from "./data";
 
 // ---------------------------------------------------------------------------
 //  LENIS SMOOTH SCROLL → global scroll progress (0..1)
@@ -10,15 +11,41 @@ import { useApp, scrollRef, pointerRef, pointerVel, pointerActive } from "./stor
 export function useLenisScroll() {
   const setScroll = useApp((s) => s.setScroll);
   const booted = useApp((s) => s.booted);
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    // Always start a fresh load at the very top (loading screen → section 01).
+    // Without this the browser restores the previous scroll position, so after
+    // the boot screen the page resumes mid-experience.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
     const lenis = new Lenis({
-      duration: 1.15,
+      // A longer ease (duration) + gentler input multipliers make every gesture
+      // a slow, deliberate glide rather than a flick that blasts to the end of
+      // the experience. Paired with the longer per-section runway in globals.css
+      // (.beat margin), one wheel/track-pad gesture now advances only a fraction
+      // of the journey — slow to traverse, but still buttery (Lenis keeps
+      // interpolating toward the target every frame, so it never feels notchy).
+      duration: 1.35,
       easing: (t) => 1 - Math.pow(1 - t, 3.2),
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.6,
+      touchMultiplier: 1.1,
     });
+    lenisRef.current = lenis;
+    lenis.scrollTo(0, { immediate: true });
+    // Start locked: the boot screen owns the viewport, so wheel/touch input must
+    // not advance the scene or scroll progress until the intro finishes. The
+    // booted effect below flips this back on. (Lenis owns wheel/touch handling,
+    // so `body { overflow: hidden }` alone wouldn't actually stop it.)
+    lenis.stop();
+
+    // Dev-only handle so the in-app preview can jump to a section without
+    // simulating a long wheel scroll. Stripped from production builds.
+    if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+      (window as unknown as { __lenis?: unknown }).__lenis = lenis;
+    }
 
     let raf = 0;
     const loop = (time: number) => {
@@ -27,24 +54,55 @@ export function useLenisScroll() {
     };
     raf = requestAnimationFrame(loop);
 
+    // Progress comes straight from Lenis (no document.scrollHeight read → no
+    // forced reflow per scroll event). scrollRef is the hot, non-reactive value
+    // the WebGL frame loop + scroll bar sample every frame; the zustand store is
+    // only nudged when the dominant section index changes, so scrolling never
+    // thrashes React. This is what keeps the scroll buttery instead of janky.
+    let lastSection = -1;
+    // The Tech Stack section (index 3) is dense with small type — keycap labels,
+    // brand logos and the laptop "screen" — that only reads crisp at full DPR.
+    const TECH_SECTION = 3;
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const raw = lenis.progress;
+      const p = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
       scrollRef.current = p;
-      setScroll(p);
+      // Tell the WebGL loop we're scrolling → <AdaptiveDpr> renders at reduced
+      // resolution for the next ~220ms (then restores). This trades a little
+      // sharpness for a much higher frame-rate exactly while the camera flies —
+      // EXCEPT around the Tech Stack section. Lenis momentum keeps this firing
+      // for ~1-2s after a flick, so without the carve-out the MacBook's text +
+      // logos stay blurry through the whole arrival glide and only "load in"
+      // sharp once scrolling fully settles. That section is light (no particle
+      // field), so we hold full DPR through it and it stays crisp while scrolling.
+      const f = p * (SECTION_COUNT - 1);
+      if (Math.abs(f - TECH_SECTION) >= 0.6) regressRef.current();
+      const section = Math.round(f);
+      if (section !== lastSection) {
+        lastSection = section;
+        setScroll(p);
+      }
     };
     lenis.on("scroll", onScroll);
-    onScroll();
+    setScroll(0);
 
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [setScroll]);
 
-  // Lock body scroll until booted
+  // Lock all scrolling until the boot sequence completes, then release it.
   useEffect(() => {
-    document.body.style.overflow = booted ? "" : "hidden";
+    const lenis = lenisRef.current;
+    if (booted) {
+      lenis?.start();
+      document.body.style.overflow = "";
+    } else {
+      lenis?.stop();
+      document.body.style.overflow = "hidden";
+    }
   }, [booted]);
 }
 

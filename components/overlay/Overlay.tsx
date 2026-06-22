@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Beat, Reveal, SectionLabel } from "./primitives";
+import { ReactNode, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Reveal, SectionLabel } from "./primitives";
 import {
   IDENTITY,
-  PROFILE,
   EXPERIENCE,
   PROJECTS,
-  SKILL_GROUPS,
-  EDUCATION,
 } from "@/lib/data";
 import { useApp } from "@/lib/store";
+import TechStackTitle from "../ui/TechStackTitle";
 
 // --------------------------------------------------------------------------
 function RolesRotator() {
@@ -110,126 +108,125 @@ function IconDistributed() {
 }
 
 const HERO_STATS = [
-  { icon: <IconExperience />, value: "2+ YEARS", sub: "EXPERIENCE" },
+  { icon: <IconExperience />, value: "3+ YEARS", sub: "EXPERIENCE" },
   { icon: <IconFullStack />, value: "FULL STACK", sub: "ENGINEERING" },
   { icon: <IconAI />, value: "ML/AI SYSTEMS", sub: "FOCUS" },
   { icon: <IconDistributed />, value: "DISTRIBUTED", sub: "SYSTEMS" },
 ];
 
 // --------------------------------------------------------------------------
-function AIFace() {
-  const stars = Array.from({ length: 15 }, (_, i) => {
-    const centerX = 0;
-    const centerY = 0;
-    const angle = (i / 15) * Math.PI * 2;
-    const radius = 40 + (i % 3) * 15;
-    return {
-      id: i,
-      x: centerX + Math.cos(angle) * radius,
-      y: centerY + Math.sin(angle) * radius,
-      size: i === 0 || i === 1 ? 6 : i === 2 ? 8 : 3,
-      delay: i * 0.05,
-    };
-  });
+const COMPANY_LOGOS: Record<string, string> = {
+  Desk365: "/logos/desk365.png",
+  Driveyo: "/logos/driveyo.png",
+};
 
-  return (
-    <div className="relative w-48 h-48 flex items-center justify-center">
-      <div className="absolute inset-0 rounded-full border border-amber/20" />
-      {stars.map((star) => (
-        <motion.div
-          key={star.id}
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: star.delay, duration: 0.5 }}
-          className="absolute"
-          style={{
-            left: "50%",
-            top: "50%",
-            transform: `translate(calc(-50% + ${star.x}px), calc(-50% + ${star.y}px))`,
-          }}
-        >
-          <div
-            className="rounded-full"
-            style={{
-              width: `${star.size}px`,
-              height: `${star.size}px`,
-              background: "var(--amber-bright)",
-              boxShadow: `0 0 ${star.size * 2}px var(--amber-bright)`,
-            }}
-          />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-// --------------------------------------------------------------------------
 function ExperienceCard({ exp, idx }: { exp: (typeof EXPERIENCE)[number]; idx: number }) {
-  const [open, setOpen] = useState(idx === 0);
-  const colors = ["#ffb347", "#ffc46b", "#ffd27f", "#7fd1ff"];
-  const accentColor = colors[idx % colors.length];
+  const [open, setOpen] = useState(false);
+  const setCursorHover = useApp((s) => s.setCursorHover);
+  const preview = exp.bullets.slice(0, 3);
+  const extra = exp.bullets.slice(3);
+  const logo = COMPANY_LOGOS[exp.company];
+  const start = exp.period.split(/[—–-]/)[0].trim();
+  const [mon = "", yr = ""] = start.split(" ");
+  const isCurrent = exp.type === "CURRENT";
 
   return (
-    <Reveal delay={idx * 0.08} className="mb-6">
-      <div className="relative pl-8 border-l-2 border-amber/30">
-        <div
-          className="absolute -left-3 top-0 w-4 h-4 rounded-full"
-          style={{ background: accentColor, boxShadow: `0 0 12px ${accentColor}` }}
-        />
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span
-              className={`chip ${exp.type === "CURRENT" ? "amber-border text-amber" : ""}`}
-            >
-              {exp.type}
-            </span>
-            <h3 className="font-mono text-lg text-ink-white">{exp.role}</h3>
-          </div>
-          <div className="font-mono text-amber text-sm">{exp.company}</div>
-          <div className="label-dim mt-1">
-            {exp.period} · {exp.location}
-          </div>
-
-          <p className="body-text text-sm mt-3">{exp.summary}</p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-            {exp.metrics.map((m) => (
-              <div key={m.label}>
-                <div className="font-mono text-lg text-amber amber-glow">{m.value}</div>
-                <div className="label-dim mt-1 leading-tight">{m.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <button
-            onClick={() => setOpen((o) => !o)}
-            className="label-dim hover:text-amber transition-colors mt-4 interactive"
-          >
-            {open ? "− HIDE DETAILS" : "+ VIEW DETAILS"}
-          </button>
-
-          <motion.div
-            initial={false}
-            animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-            transition={{ duration: 0.4 }}
-            className="overflow-hidden"
-          >
-            <ul className="mt-4 space-y-2">
-              {exp.bullets.map((b, i) => (
-                <li key={i} className="flex gap-3 body-text text-sm">
-                  <span className="text-amber mt-1">›</span>
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2 mt-4">
-              {exp.tech.map((t) => (
-                <span key={t} className="chip">
-                  {t}
+    <Reveal delay={idx * 0.07} className="exp-row">
+      <span className="exp-date" aria-hidden>
+        <span className="exp-date__mon">{mon}</span>
+        <span className="exp-date__yr">{yr}</span>
+      </span>
+      <span className={`exp-node${isCurrent ? " is-current" : ""}`} aria-hidden />
+      <div className="exp-card interactive">
+        <div className="p-5">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {logo && (
+                <span className="exp-logo shrink-0">
+                  <img src={logo} alt={`${exp.company} logo`} width={38} height={38} />
                 </span>
-              ))}
+              )}
+              <div className="min-w-0">
+                <span className="font-mono text-[0.92rem] text-white tracking-[0.02em]">
+                  {exp.company}
+                </span>
+                <div className="font-mono text-[0.8rem] text-white/65 mt-1">{exp.role}</div>
+              </div>
             </div>
-          </motion.div>
+            <div className="text-right shrink-0">
+              <div className="font-mono text-[0.66rem] text-white/70 tracking-[0.04em] leading-4">
+                {exp.period}
+              </div>
+              <div className="font-mono text-[0.6rem] text-white/40 tracking-[0.04em] leading-4 mt-0.5">
+                {exp.location}
+              </div>
+            </div>
+          </div>
+
+          {/* Key points — first three lines shown by default */}
+          <ul className="space-y-2 mt-1">
+            {preview.map((b, i) => (
+              <li
+                key={i}
+                className="flex gap-2.5 text-[0.78rem] leading-relaxed text-white/80"
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                <span className="text-white/25 mt-[0.15rem] shrink-0">—</span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Expandable full breakdown — extra bullets + the full tech stack */}
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="overflow-hidden"
+              >
+                {extra.length > 0 && (
+                  <ul className="space-y-2 pt-2">
+                    {extra.map((b, i) => (
+                      <li
+                        key={i}
+                        className="flex gap-2.5 text-[0.78rem] leading-relaxed text-white/80"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        <span className="text-white/25 mt-[0.15rem] shrink-0">—</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Tech stack — revealed only on expand */}
+                <div className="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-white/5">
+                  {exp.tech.map((t) => (
+                    <span key={t} className="chip text-[0.55rem] py-0.5 px-1.5">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* See more / less */}
+          {(extra.length > 0 || exp.tech.length > 0) && (
+            <button
+              onClick={() => setOpen((v) => !v)}
+              onMouseEnter={() => setCursorHover(true)}
+              onMouseLeave={() => setCursorHover(false)}
+              className="exp-more interactive mt-4"
+            >
+              {open ? "SEE LESS" : "SEE MORE"}
+              <span className="text-amber ml-1">{open ? "−" : `+${extra.length}`}</span>
+            </button>
+          )}
         </div>
       </div>
     </Reveal>
@@ -240,33 +237,64 @@ function ExperienceCard({ exp, idx }: { exp: (typeof EXPERIENCE)[number]; idx: n
 function ProjectCard({ p, idx }: { p: (typeof PROJECTS)[number]; idx: number }) {
   const setOpenProject = useApp((s) => s.setOpenProject);
   const setCursorHover = useApp((s) => s.setCursorHover);
+  const hasLive = Boolean(p.live);
+
+  const cardClass =
+    "flat-card flex flex-col p-6 text-left w-full h-full min-h-[320px] group interactive transition-transform duration-300 hover:-translate-y-1";
+  const hoverHandlers = {
+    onMouseEnter: () => setCursorHover(true),
+    onMouseLeave: () => setCursorHover(false),
+  };
+
+  const inner = (
+    <>
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0 mt-[0.4rem]"
+            style={{ background: p.accent }}
+          />
+          <h3 className="font-mono text-base text-white leading-snug">{p.title}</h3>
+        </div>
+        <span
+          className={
+            hasLive
+              ? "enter-glow shrink-0 mt-[0.15rem]"
+              : "label-dim group-hover:text-amber transition-colors shrink-0 mt-[0.15rem]"
+          }
+        >
+          ENTER →
+        </span>
+      </div>
+      <div className="label-dim mb-3">{p.tagline}</div>
+      <p className="body-text text-sm line-clamp-3">{p.short}</p>
+      <div className="flex flex-wrap gap-1.5 mt-auto pt-5">
+        {p.tech.slice(0, 4).map((t) => (
+          <span key={t} className="chip text-[0.6rem]">
+            {t}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <Reveal delay={idx * 0.06}>
-      <button
-        onClick={() => setOpenProject(p.id)}
-        onMouseEnter={() => setCursorHover(true)}
-        onMouseLeave={() => setCursorHover(false)}
-        className="obsidian-panel p-5 text-left w-full h-full group interactive transition-transform duration-300 hover:-translate-y-1"
-        style={{ borderColor: "rgba(200,208,220,0.1)" }}
-      >
-        <div className="flex items-center justify-between mb-3">
-          <span
-            className="w-2.5 h-2.5 rounded-full"
-            style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }}
-          />
-          <span className="label-dim group-hover:text-amber transition-colors">ENTER →</span>
-        </div>
-        <h3 className="font-mono text-base text-ink-white mb-1">{p.title}</h3>
-        <div className="label-dim mb-3">{p.tagline}</div>
-        <p className="body-text text-sm line-clamp-3">{p.short}</p>
-        <div className="flex flex-wrap gap-1.5 mt-4">
-          {p.tech.slice(0, 4).map((t) => (
-            <span key={t} className="chip text-[0.6rem]">
-              {t}
-            </span>
-          ))}
-        </div>
-      </button>
+      {hasLive ? (
+        <a
+          href={p.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cardClass}
+          {...hoverHandlers}
+        >
+          {inner}
+        </a>
+      ) : (
+        <button onClick={() => setOpenProject(p.id)} className={cardClass} {...hoverHandlers}>
+          {inner}
+        </button>
+      )}
     </Reveal>
   );
 }
@@ -276,116 +304,98 @@ export default function Overlay() {
   return (
     <div className="scroll-content">
       {/* ============ 01 IDENTITY CORE ============ */}
-      <Beat id="identity">
+      <section id="identity" className="beat section-pad relative">
+        {/* black backing so the 3D scene doesn't show through the text column */}
+        <div className="hero-scrim" aria-hidden />
         <HeroLight />
-        <div className="relative z-10">
-          <SectionLabel index="01">Identity Core</SectionLabel>
-          <Reveal delay={0.05}>
-            <h1 className="hero-name">
-              ASWATH
-              <br />
-              KRISHNA
-            </h1>
+        <div className="relative z-10 w-full max-w-2xl flex flex-col justify-between min-h-[82svh]">
+          {/* TOP — section label pinned to the top-left, like the photo */}
+          <Reveal>
+            <SectionLabel index="01">Identity Core</SectionLabel>
           </Reveal>
-          <Reveal delay={0.18}>
-            <div className="hero-role mt-5 text-ink-mute">
-              <span className="text-ink-mute">&gt;</span> <RolesRotator />
-            </div>
-          </Reveal>
-          <Reveal delay={0.3}>
-            <div className="inline-flex items-center gap-2.5 mt-7 px-4 py-2 obsidian-panel whitespace-nowrap">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber" />
-              </span>
-              <span className="label text-[0.6rem] sm:text-[0.7rem]">{IDENTITY.status}</span>
-            </div>
-          </Reveal>
-          <Reveal delay={0.45}>
-            <div className="flex items-start mt-10">
-              {HERO_STATS.map((s, i) => (
-                <div
-                  key={s.sub}
-                  className={`flex flex-col gap-2 ${i === 0 ? "pr-6" : "px-6"} ${
-                    i > 0 ? "border-l border-white/10" : ""
-                  }`}
-                >
-                  <span className="text-amber">{s.icon}</span>
-                  <span className="hero-stat-value">{s.value}</span>
-                  <span className="label-dim">{s.sub}</span>
+
+          {/* MIDDLE — name, role, status, stats, education */}
+          <div className="py-8">
+            <Reveal delay={0.05}>
+              <h1 className="hero-name">
+                ASWATH
+                <br />
+                KRISHNA
+              </h1>
+            </Reveal>
+            <Reveal delay={0.18}>
+              <div className="hero-role mt-5 text-ink-mute">
+                <span className="text-ink-mute">&gt;</span> <RolesRotator />
+              </div>
+            </Reveal>
+            <Reveal delay={0.3}>
+              <div className="inline-flex items-center gap-2.5 mt-7 px-4 py-2 status-badge whitespace-nowrap">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34d399] opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34d399]" />
+                </span>
+                <span className="label !text-white text-[0.6rem] sm:text-[0.7rem]">{IDENTITY.status}</span>
+              </div>
+            </Reveal>
+            <Reveal delay={0.45}>
+              <div className="relative mt-10 w-fit">
+                <div className="hero-stats-scrim" aria-hidden />
+                <div className="relative z-[1] flex items-start">
+                  {HERO_STATS.map((s, i) => (
+                    <div
+                      key={s.sub}
+                      className={`flex flex-col gap-2 ${i === 0 ? "pr-6" : "px-6"} ${
+                        i > 0 ? "border-l border-white/10" : ""
+                      }`}
+                    >
+                      <span className="text-amber">{s.icon}</span>
+                      <span className="hero-stat-value">{s.value}</span>
+                      <span className="label-dim">{s.sub}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal delay={0.6}>
-            <div className="mt-10">
-              <div className="font-mono text-sm text-amber tracking-[0.08em]">CSULB • MS CS</div>
-              <div className="label-dim mt-1.5">EDUCATION</div>
-            </div>
-          </Reveal>
+              </div>
+            </Reveal>
+            <Reveal delay={0.6}>
+              <div className="mt-10">
+                <div className="font-mono text-sm text-amber tracking-[0.08em]">CSULB • MS CS</div>
+                <div className="label-dim mt-1.5">EDUCATION</div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* BOTTOM — scroll cue pinned to the bottom-left */}
           <Reveal delay={0.75}>
-            <div className="label-dim mt-12 flex items-center gap-3 animate-pulse-amber">
+            <div className="label-dim flex items-center gap-3 animate-pulse-amber">
               SCROLL TO EXPLORE <span className="text-amber">↓</span>
             </div>
           </Reveal>
         </div>
-      </Beat>
+      </section>
 
-      {/* ============ 02 SYSTEM PROFILE ============ */}
-      <Beat id="profile" align="left">
-        <div className="flex items-center gap-12 w-full">
-          <Reveal>
-            <AIFace />
-          </Reveal>
-          <div className="flex-1">
-            <SectionLabel index="02">System Profile</SectionLabel>
-            <div className="space-y-5">
-              {PROFILE.lines.map((line, i) => (
-                <Reveal key={i} delay={i * 0.08}>
-                  <p
-                    className={
-                      i === 0
-                        ? "font-sans italic text-xl md:text-2xl text-ink-white leading-relaxed"
-                        : "body-text text-base"
-                    }
-                  >
-                    {line}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-            <Reveal delay={0.3}>
-              <div className="flex flex-wrap gap-2 mt-7">
-                {PROFILE.pillars.map((p) => (
-                  <span key={p} className="chip">
-                    {p}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </Beat>
-
-      {/* ============ 03 ENGINEERING JOURNEY ============ */}
+      {/* ============ 02 ENGINEERING JOURNEY ============ */}
       <section id="journey" className="beat section-pad">
-        <div className="w-full max-w-3xl">
-          <SectionLabel index="03">Engineering Journey</SectionLabel>
+        <div className="w-full max-w-[52rem]">
+          <SectionLabel index="02">Engineering Journey</SectionLabel>
           <Reveal>
-            <h2 className="display text-3xl md:text-4xl text-ink-white mb-8">
-              Systems I&apos;ve <span className="text-amber">shipped</span>.
+            <h2 className="display text-xl md:text-2xl text-white mb-5">
+              Work Experience
             </h2>
           </Reveal>
-          {EXPERIENCE.map((exp, i) => (
-            <ExperienceCard key={exp.company} exp={exp} idx={i} />
-          ))}
+          <div className="exp-timeline">
+            {EXPERIENCE.map((exp, i) => (
+              <ExperienceCard key={`${exp.company}-${exp.period}`} exp={exp} idx={i} />
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ============ 04 PROJECT UNIVERSE ============ */}
+      {/* ============ 03 PROJECT UNIVERSE ============ */}
+      {/* Cards are pushed to the right half so the floating 3D astronaut owns
+          the left side of the section (.beat is a flex row → ml-auto). */}
       <section id="projects" className="beat section-pad">
-        <div className="w-full max-w-5xl mx-auto">
-          <SectionLabel index="04">Project Universe</SectionLabel>
+        <div className="w-full max-w-5xl mx-auto lg:max-w-4xl lg:ml-auto lg:mr-0">
+          <SectionLabel index="03">Project Universe</SectionLabel>
           <Reveal>
             <h2 className="display text-3xl md:text-4xl text-ink-white mb-2">
               Each project is its own <span className="text-amber">world</span>.
@@ -404,107 +414,82 @@ export default function Overlay() {
         </div>
       </section>
 
-      {/* ============ 05 TECH MATRIX ============ */}
-      <Beat id="skills" align="center">
-        <SectionLabel index="05">Tech Matrix</SectionLabel>
-        <Reveal>
-          <h2 className="display text-3xl md:text-4xl text-ink-white mb-3">
-            A living <span className="text-amber">neural web</span> of tools.
-          </h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <p className="body-text text-sm mb-7">
-            Drag to rotate the web · hover a node to fire a signal across its connections.
-          </p>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <div className="flex flex-wrap gap-3 justify-center">
-            {SKILL_GROUPS.map((g) => (
-              <span key={g.id} className="flex items-center gap-2 chip">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: g.color, boxShadow: `0 0 8px ${g.color}` }}
-                />
-                {g.id}
-              </span>
-            ))}
-          </div>
-        </Reveal>
-      </Beat>
+      {/* ============ 04 TECH STACK ============ */}
+      {/* The keyboard + per-key detail float in the 3D scene (TechKeyboard3D);
+          the centred heading is a fixed overlay that fades in with the section.
+          This empty beat holds the scroll runway so the 6-section scroll→camera
+          mapping stays aligned. */}
+      <TechStackTitle />
+      <section id="skills" className="beat" aria-hidden />
 
-      {/* ============ 06 KNOWLEDGE ARCHIVE ============ */}
-      <section id="education" className="beat section-pad">
-        <div className="w-full max-w-3xl">
-          <SectionLabel index="06">Knowledge Archive</SectionLabel>
-          <div className="space-y-5">
-            {EDUCATION.map((edu, i) => (
-              <Reveal key={edu.abbr} delay={i * 0.1}>
-                <div className={`obsidian-panel p-6 ${edu.primary ? "amber-border" : ""}`}>
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="font-mono text-lg text-ink-white">
-                      {edu.degree} · {edu.field}
-                    </h3>
-                    <span className={`chip ${edu.primary ? "text-amber amber-border" : ""}`}>
-                      {edu.status}
-                    </span>
-                  </div>
-                  <div className="font-mono text-amber text-sm mt-1">{edu.school}</div>
-                  <div className="label-dim mt-1">
-                    {edu.period} · GPA {edu.gpa}
-                  </div>
-                  {edu.primary && (
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {edu.courses.map((c) => (
-                        <span key={c} className="chip text-[0.62rem]">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ 07 MISSION CONTROL ============ */}
+      {/* ============ 05 MISSION CONTROL ============ */}
       <ContactBeat />
     </div>
   );
 }
 
 // --------------------------------------------------------------------------
+//  CONTACT — channel logos for the Mission Control panels (filled brand marks)
+// --------------------------------------------------------------------------
+function IconEmail() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+    </svg>
+  );
+}
+function IconGithub() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.011-1.022-.016-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.333-1.725-1.333-1.725-1.09-.731.083-.716.083-.716 1.205.082 1.84 1.215 1.84 1.215 1.07 1.803 2.808 1.282 3.495.981.108-.763.417-1.282.76-1.577-2.665-.295-5.466-1.309-5.466-5.827 0-1.287.465-2.339 1.235-3.164-.135-.295-.54-1.485.105-3.095 0 0 1.005-.31 3.3 1.209.96-.262 1.98-.392 3-.398 1.02.006 2.04.136 3 .398 2.28-1.519 3.285-1.209 3.285-1.209.645 1.61.24 2.8.12 3.095.765.825 1.23 1.877 1.23 3.164 0 4.53-2.805 5.527-5.475 5.817.42.354.81 1.077.81 2.182 0 1.578-.015 2.846-.015 3.229 0 .315.21.689.825.567C20.565 21.917 24 17.495 24 12.292 24 5.78 18.627.5 12 .5z" />
+    </svg>
+  );
+}
+function IconLinkedin() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+function IconResume() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+    </svg>
+  );
+}
+
+interface ContactPanel {
+  label: string;
+  icon: ReactNode;
+  href: string;
+  download?: boolean;
+  aria: string;
+}
+
+// --------------------------------------------------------------------------
 function ContactBeat() {
   const setCursorHover = useApp((s) => s.setCursorHover);
-  const [copied, setCopied] = useState(false);
 
-  const panels = [
+  const panels: ContactPanel[] = [
     {
       label: "EMAIL",
-      value: IDENTITY.links.email,
+      icon: <IconEmail />,
+      // mailto: → opens the visitor's default mail client with this address
+      // already in the To: field, instead of copying it to the clipboard.
       href: `mailto:${IDENTITY.links.email}`,
-      action: "copy" as const,
+      aria: `Send an email to ${IDENTITY.links.email}`,
     },
-    { label: "GITHUB", value: "github.com/AswathKrishna", href: IDENTITY.links.github },
-    { label: "LINKEDIN", value: "linkedin.com/in/aswathhh", href: IDENTITY.links.linkedin },
-    { label: "RESUME", value: "Download PDF", href: IDENTITY.links.resume, download: true },
+    { label: "GITHUB", icon: <IconGithub />, href: IDENTITY.links.github, aria: "GitHub profile" },
+    { label: "LINKEDIN", icon: <IconLinkedin />, href: IDENTITY.links.linkedin, aria: "LinkedIn profile" },
+    { label: "RESUME", icon: <IconResume />, href: IDENTITY.links.resume, download: true, aria: "Download résumé PDF" },
   ];
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(IDENTITY.links.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* ignore */
-    }
-  };
 
   return (
     <section id="contact" className="beat section-pad">
       <div className="w-full max-w-4xl mx-auto text-center">
-        <SectionLabel index="07">Mission Control</SectionLabel>
+        <SectionLabel index="05">Mission Control</SectionLabel>
         <Reveal>
           <h2 className="display text-4xl md:text-6xl text-ink-white mb-4">
             Let&apos;s build the <span className="text-amber">next system</span>.
@@ -521,27 +506,25 @@ function ContactBeat() {
             const borderColors = ["#ffb347", "#ffc46b", "#ffd27f", "#7fd1ff"];
             const borderColor = borderColors[i];
             return (
-              <Reveal key={p.label} delay={i * 0.08}>
+              <Reveal key={p.label} delay={i * 0.08} className="h-full">
                 <a
                   href={p.href}
                   target={p.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
                   download={p.download}
-                  onClick={(e) => {
-                    if (p.action === "copy") {
-                      e.preventDefault();
-                      copyEmail();
-                    }
-                  }}
+                  aria-label={p.aria}
                   className="group interactive transition-all duration-300"
                   style={{
                     border: `2px solid ${borderColor}20`,
                     borderRadius: "12px",
-                    padding: "2rem",
+                    padding: "2rem 1.5rem",
+                    minHeight: "168px",
+                    height: "100%",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
-                    gap: "0.5rem",
+                    justifyContent: "center",
+                    gap: "1rem",
                     position: "relative",
                     overflow: "hidden",
                   }}
@@ -558,11 +541,14 @@ function ContactBeat() {
                     setCursorHover(false);
                   }}
                 >
+                  <span
+                    className="transition-transform duration-300 group-hover:scale-110"
+                    style={{ color: borderColor, lineHeight: 0 }}
+                  >
+                    {p.icon}
+                  </span>
                   <span className="label group-hover:text-amber-bright transition-colors">
                     {p.label}
-                  </span>
-                  <span className="font-mono text-xs text-ink-dim break-all">
-                    {p.action === "copy" && copied ? "COPIED ✓" : p.value}
                   </span>
                 </a>
               </Reveal>

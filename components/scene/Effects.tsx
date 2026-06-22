@@ -4,22 +4,21 @@ import {
   EffectComposer,
   Bloom,
   Vignette,
-  ChromaticAberration,
   Noise,
 } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
-import { Vector2 } from "three";
-import { useMemo } from "react";
 import { useApp } from "@/lib/store";
 import { QUALITY } from "@/lib/theme";
 
 export default function Effects() {
   const quality = useApp((s) => s.quality);
   const q = QUALITY[quality];
-  const caOffset = useMemo(() => new Vector2(0.0006, 0.0008), []);
 
+  // MSAA is enabled on the high tier so the foreground astronaut's silhouette +
+  // suit detail read crisp instead of jagged; mid/low skip it for scroll perf
+  // (the dark, bloom-heavy scene hides aliasing on the lighter sections anyway).
   return (
-    <EffectComposer multisampling={quality === "high" ? 2 : 0} enableNormalPass={false}>
+    <EffectComposer multisampling={quality === "high" ? 4 : 0} enableNormalPass={false}>
       {q.bloom ? (
         <Bloom
           intensity={quality === "high" ? 0.55 : 0.42}
@@ -31,18 +30,10 @@ export default function Effects() {
       ) : (
         <></>
       )}
-      {q.chromatic ? (
-        <ChromaticAberration
-          blendFunction={BlendFunction.NORMAL}
-          offset={caOffset}
-          radialModulation={false}
-          modulationOffset={0}
-        />
-      ) : (
-        <></>
-      )}
+      {/* Chromatic aberration removed — on the dense AK ball-field it split every
+          bead into hard red/cyan fringes (eye-strain). */}
       {q.grain ? (
-        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.42} />
+        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.12} />
       ) : (
         <></>
       )}

@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   // Silence the "multiple lockfiles" workspace root warning
   outputFileTracingRoot: path.join(__dirname),
+  // Hide the Next.js dev-tools indicator (the "N" badge in the corner)
+  devIndicators: false,
 };
 
 export default nextConfig;

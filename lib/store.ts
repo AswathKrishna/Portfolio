@@ -28,6 +28,10 @@ interface AppState {
   // Quality tier
   quality: Quality;
   setQuality: (q: Quality) => void;
+  // True once useDeviceQuality has actually run device detection. Heavy,
+  // device-gated content (e.g. the astronaut GLB) waits for this so it never
+  // mounts during the brief default-"high" window before detection settles.
+  qualityResolved: boolean;
   isMobile: boolean;
   setIsMobile: (v: boolean) => void;
 
@@ -61,11 +65,12 @@ export const useApp = create<AppState>((set) => ({
   setPointer: (x, y) => set({ pointer: { x, y } }),
 
   quality: "high",
-  setQuality: (q) => set({ quality: q }),
+  setQuality: (q) => set({ quality: q, qualityResolved: true }),
+  qualityResolved: false,
   isMobile: false,
   setIsMobile: (v) => set({ isMobile: v }),
 
-  audioOn: false,
+  audioOn: true,
   toggleAudio: () => set((s) => ({ audioOn: !s.audioOn })),
 
   openProject: null,
@@ -83,3 +88,17 @@ export const pointerVel = { current: { x: 0, y: 0 } };
 // True once the user has actually moved the pointer — lets effects avoid
 // reacting to the default (0,0) origin (which sits dead-center on the AK).
 export const pointerActive = { current: false };
+
+// Flips true the moment the boot screen begins its final fade-out. Until then
+// the hero AK is held as a loose cloud of scattered beads; when this fires the
+// beads gather into the monogram in sync with the black veil lifting — so the
+// "come together into AK" assembly is actually witnessed, not hidden behind it.
+export const revealRef = { current: false };
+
+// Bridge to r3f's performance.regress() — wired up by a tiny in-canvas
+// component. Calling it (e.g. on every Lenis scroll tick) tells <AdaptiveDpr>
+// to drop render resolution for the perf-debounce window, then restore. This
+// makes the heavy post-processing pipeline render fewer pixels WHILE the user
+// is scrolling (when frames are most expensive) and snap back to full crispness
+// the moment they stop — the single most effective cure for scroll jank here.
+export const regressRef = { current: (() => {}) as () => void };

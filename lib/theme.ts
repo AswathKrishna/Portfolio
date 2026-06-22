@@ -64,7 +64,7 @@ export interface QualitySettings {
 export const QUALITY: Record<"high" | "mid" | "low", QualitySettings> = {
   high: {
     dpr: [1, 2],
-    particles: 380,
+    particles: 620,
     akParticles: 9000,
     bloom: true,
     godRays: true,
@@ -74,7 +74,7 @@ export const QUALITY: Record<"high" | "mid" | "low", QualitySettings> = {
   },
   mid: {
     dpr: [1, 1.5],
-    particles: 200,
+    particles: 330,
     akParticles: 5000,
     bloom: true,
     godRays: false,
@@ -84,7 +84,7 @@ export const QUALITY: Record<"high" | "mid" | "low", QualitySettings> = {
   },
   low: {
     dpr: [1, 1.25],
-    particles: 90,
+    particles: 150,
     akParticles: 2200,
     bloom: true,
     godRays: false,

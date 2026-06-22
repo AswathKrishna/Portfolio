@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scrollRef } from "@/lib/store";
+import { scrollRef, useApp } from "@/lib/store";
 
 /** Thin amber line at the top of the viewport — fills as user scrolls. */
 export default function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
+  const booted = useApp((s) => s.booted);
 
   useEffect(() => {
     let raf = 0;
@@ -18,6 +19,9 @@ export default function ScrollProgress() {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  // No scroll progress during the boot screen — scrolling is locked there.
+  if (!booted) return null;
 
   return (
     <div

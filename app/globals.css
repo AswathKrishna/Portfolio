@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -19,6 +19,7 @@
 
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-cyber: 'Orbitron', 'JetBrains Mono', sans-serif;
 }
 
 * {
@@ -95,19 +96,65 @@ body {
 
 .amber-glow { text-shadow: 0 0 24px rgba(255, 179, 71, 0.45); }
 
+/* Glowing ENTER badge — used on project cards that link to a live site */
+.enter-glow {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ffe6bf;
+  text-shadow:
+    0 0 6px rgba(255, 224, 170, 1),
+    0 0 16px rgba(255, 196, 107, 0.95),
+    0 0 32px rgba(255, 179, 71, 0.7),
+    0 0 56px rgba(255, 179, 71, 0.45);
+  animation: enter-glow-pulse 1.6s ease-in-out infinite;
+}
+@keyframes enter-glow-pulse {
+  0%, 100% {
+    opacity: 0.92;
+    text-shadow:
+      0 0 6px rgba(255, 224, 170, 0.9),
+      0 0 14px rgba(255, 196, 107, 0.8),
+      0 0 28px rgba(255, 179, 71, 0.55),
+      0 0 48px rgba(255, 179, 71, 0.35);
+  }
+  50% {
+    opacity: 1;
+    text-shadow:
+      0 0 10px rgba(255, 236, 200, 1),
+      0 0 22px rgba(255, 210, 130, 1),
+      0 0 44px rgba(255, 179, 71, 0.85),
+      0 0 72px rgba(255, 179, 71, 0.6);
+  }
+}
+
 /* ------------------------------------------------------------------------- */
 /*  GLASS / OBSIDIAN PANELS                                                   */
 /* ------------------------------------------------------------------------- */
 .obsidian-panel {
-  background: linear-gradient(160deg, rgba(17, 21, 31, 0.66), rgba(7, 9, 16, 0.78));
+  /* Solid graphite fill instead of a live backdrop blur. backdrop-filter forces
+     the browser to re-blur the WebGL scene behind every panel on each scroll
+     frame — the single biggest cause of scroll jank here. A near-opaque fill
+     reads the same over the dark scene at zero compositing cost. */
+  background: linear-gradient(160deg, rgba(17, 21, 31, 0.9), rgba(7, 9, 16, 0.94));
   border: 1px solid rgba(200, 208, 220, 0.1);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
   border-radius: 14px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .amber-border { border-color: rgba(255, 179, 71, 0.4) !important; }
+
+/* "AVAILABLE FOR OPPORTUNITIES" status pill — warm solid fill, amber accent. */
+.status-badge {
+  background: rgba(16, 18, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 
 .chip {
   font-family: var(--font-mono);
@@ -116,13 +163,147 @@ body {
   padding: 0.28rem 0.6rem;
   border-radius: 7px;
   border: 1px solid rgba(200, 208, 220, 0.16);
-  color: var(--text-dim);
+  color: var(--white);
   background: rgba(255, 255, 255, 0.02);
   transition: all 0.3s ease;
 }
 .chip:hover {
   border-color: rgba(255, 179, 71, 0.5);
   color: var(--amber-bright);
+}
+
+/* ------------------------------------------------------------------------- */
+/*  EXPERIENCE — GLOSSY BLACK CARDS (Section 02)                              */
+/*  Warm near-black (no blue cast), top sheen, amber timeline spine.          */
+/* ------------------------------------------------------------------------- */
+/* Flat plain-black panel — shared by Section 02 cards and Section 03 project cards */
+.flat-card,
+.exp-card {
+  position: relative;
+  border-radius: 14px;
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 60px -26px rgba(0, 0, 0, 0.85);
+}
+.exp-card {
+  overflow: hidden;
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+.exp-card:hover {
+  border-color: rgba(255, 179, 71, 0.32);
+  transform: translateY(-3px);
+  box-shadow:
+    0 28px 70px -26px rgba(0, 0, 0, 0.9),
+    0 14px 44px -16px rgba(255, 179, 71, 0.16);
+}
+/* Hover lights up that row's timeline node + date label */
+.exp-row:has(.exp-card:hover) .exp-node {
+  box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.7), 0 0 16px 3px rgba(255, 179, 71, 0.6);
+}
+.exp-row:has(.exp-card:hover) .exp-date__mon,
+.exp-row:has(.exp-card:hover) .exp-date__yr {
+  color: var(--amber-bright);
+}
+
+/* Section 02 — vertical timeline with dated nodes down the left of the cards */
+.exp-timeline {
+  position: relative;
+  padding-left: 58px;
+}
+.exp-timeline::before {
+  content: "";
+  position: absolute;
+  left: 43px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, rgba(255, 179, 71, 0.75), rgba(255, 179, 71, 0.16));
+}
+.exp-row {
+  position: relative;
+  margin-bottom: 16px;
+}
+.exp-row:last-child {
+  margin-bottom: 0;
+}
+.exp-date {
+  position: absolute;
+  left: -56px;
+  top: 28px;
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.12;
+  font-family: var(--font-mono);
+}
+.exp-date__mon {
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 179, 71, 0.62);
+  transition: color 0.3s ease;
+}
+.exp-date__yr {
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 179, 71, 0.92);
+  transition: color 0.3s ease;
+}
+.exp-node {
+  position: absolute;
+  left: -21px;
+  top: 32px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 3px solid var(--void);
+  box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.45);
+  z-index: 1;
+  transition: box-shadow 0.3s ease;
+}
+.exp-node.is-current {
+  box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.55), 0 0 14px 2px rgba(255, 179, 71, 0.5);
+}
+.exp-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.exp-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.exp-more {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 251, 0.72);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.exp-more:hover {
+  color: #fff;
+  border-color: rgba(255, 179, 71, 0.4);
+  background: rgba(255, 179, 71, 0.06);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -141,6 +322,38 @@ body {
   inset: 0;
   z-index: 0;
   pointer-events: auto;
+}
+
+/* Floating "(spin me)" / "(drag me)" affordance hints anchored under the 3D
+   globe + astronaut. Cyber (Orbitron) face, light-grey, gently breathing so
+   they read as a nudge without competing with the scene. */
+.scene-hint {
+  font-family: var(--font-cyber);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #c8d0dc;
+  padding: 5px 14px;
+  border: 1px solid rgba(200, 208, 220, 0.22);
+  border-radius: 7px;
+  background: rgba(8, 10, 16, 0.42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  text-shadow: 0 0 10px rgba(200, 208, 220, 0.25);
+  pointer-events: none;
+  user-select: none;
+  animation: scene-hint-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes scene-hint-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-hint { animation: none; opacity: 0.8; }
 }
 
 /* Scrollable content overlay — transparent to pointer by default so clicks
@@ -164,6 +377,20 @@ body {
   display: flex;
   align-items: center;
   position: relative;
+  /* Empty runway after each section so the next one doesn't arrive the instant
+     you start scrolling. Gives every beat room to breathe and turns the gap
+     into a pure 3D fly-through moment between text. Tune this single value to
+     make sections hold longer (larger) or arrive sooner (smaller).
+     Large value = long, cinematic warp between panels (paired with the wide
+     ANCHOR spacing in lib/layout.ts so the camera actually travels, not idles).
+     Lengthened so the whole journey takes more scrolling — a single gesture
+     can't fly past several sections. Safe to tune freely: the camera maps to
+     NORMALISED scroll (0..1), and the text panels stay aligned to it at any
+     margin, so this only changes pace, never the 3D choreography or sync. */
+  margin-bottom: 200svh;
+}
+.beat:last-child {
+  margin-bottom: 0;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -266,7 +493,68 @@ body {
   white-space: nowrap;
 }
 
-/* God-ray light beam streaming from the top-right corner */
+/* Black backing on the left so the orbital rings / star-dust never show
+   through the text column — the text reads on clean black, like the photo.
+   The horizontal gradient fades it out to the right before the AK. Vertically
+   it fades over a LONG, gentle ramp that reaches fully transparent by the time
+   the section ends — so there is no perceptible horizontal edge / "line" where
+   the backing stops while scrolling from section 1 into section 2. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--void) 0%,
+    var(--void) 27%,
+    rgba(5, 6, 10, 0.86) 39%,
+    rgba(5, 6, 10, 0.4) 49%,
+    rgba(5, 6, 10, 0) 60%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 34%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 34%, transparent 100%);
+}
+
+/* Black band sitting directly behind the hero stat row (icons + EXPERIENCE →
+   DISTRIBUTED SYSTEMS) so the four stats read on clean black instead of the
+   busy star-dust / a planet drifting behind the icons. The box is stretched
+   ~2.6rem past the stats horizontally and reaches ~2.9rem ABOVE them (covering
+   the icon row and the gap above it) down to ~1rem below; the solid fill starts
+   just inside each margin, so the content sits on full black while every edge
+   dissolves to transparent — a soft feather on every side, never a hard cutoff. */
+.hero-stats-scrim {
+  position: absolute;
+  inset: -2.9rem -2.6rem -1rem;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 6, 10, 0) 0,
+    rgba(5, 6, 10, 0.5) 1rem,
+    rgba(5, 6, 10, 0.5) calc(100% - 1rem),
+    rgba(5, 6, 10, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.6rem,
+    #000 calc(100% - 2.6rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.6rem,
+    #000 calc(100% - 2.6rem),
+    transparent 100%
+  );
+}
+
+/* Sun streaming in from the top-right corner. Built as stacked layers — a
+   broad atmospheric wash, a soft bloom, a bright core, and faint god-rays —
+   each with a LONG, heavily-feathered falloff so the light dissolves into the
+   void with no perceptible arc / cut edge. */
 .hero-light {
   position: absolute;
   inset: 0;
@@ -274,53 +562,162 @@ body {
   pointer-events: none;
   z-index: 0;
 }
-.hero-light__glow {
+/* widest, faintest atmospheric wash — grounds the sun in the scene so the bloom
+   never reads as a disc pasted on black. Heavily blurred → pure haze, no edge. */
+.hero-light::before {
+  content: "";
   position: absolute;
-  top: -35%;
-  right: -18%;
+  top: -34%;
+  right: -22%;
   width: 92%;
-  height: 118%;
+  height: 104%;
   background: radial-gradient(
-    ellipse 56% 50% at 84% 12%,
-    rgba(255, 242, 210, 0.8) 0%,
-    rgba(255, 214, 150, 0.44) 18%,
-    rgba(255, 184, 100, 0.2) 38%,
-    rgba(255, 160, 70, 0.06) 56%,
+    ellipse 60% 56% at 92% 6%,
+    rgba(255, 198, 132, 0.11) 0%,
+    rgba(255, 176, 104, 0.045) 38%,
     transparent 72%
   );
-  filter: blur(6px);
+  filter: blur(52px);
+  pointer-events: none;
 }
-/* bright source hotspot pinned to the top-right corner */
+.hero-light__glow {
+  position: absolute;
+  top: -30%;
+  right: -16%;
+  width: 70%;
+  height: 92%;
+  /* Smaller, softer glow with a long smooth tail (out to 88%) so it dissolves
+     into the dark — never a bright disc with a hard falloff arc. */
+  background: radial-gradient(
+    ellipse 54% 50% at 90% 8%,
+    rgba(255, 246, 222, 0.5) 0%,
+    rgba(255, 226, 176, 0.3) 14%,
+    rgba(255, 200, 122, 0.16) 30%,
+    rgba(255, 178, 92, 0.07) 48%,
+    rgba(255, 158, 72, 0.025) 66%,
+    transparent 88%
+  );
+  filter: blur(30px);
+}
+/* small, bright pinpoint source just off the top-right corner */
 .hero-light__core {
   position: absolute;
-  top: -12%;
+  top: -14%;
   right: -8%;
-  width: 34%;
-  height: 34%;
+  width: 26%;
+  height: 30%;
   background: radial-gradient(
-    circle at 78% 20%,
-    rgba(255, 255, 248, 0.95) 0%,
-    rgba(255, 232, 184, 0.6) 26%,
-    rgba(255, 200, 130, 0.18) 52%,
-    transparent 70%
+    circle at 84% 16%,
+    rgba(255, 255, 253, 0.92) 0%,
+    rgba(255, 250, 238, 0.66) 14%,
+    rgba(255, 234, 190, 0.36) 32%,
+    rgba(255, 206, 140, 0.14) 52%,
+    rgba(255, 182, 100, 0.04) 72%,
+    transparent 90%
   );
-  filter: blur(8px);
+  filter: blur(12px);
 }
+/* Streaky conic "sun rays" removed — they read as a hard-edged fan that looked
+   clipped in half. The soft glow + small core above are the whole flare now. */
 .hero-light__rays {
-  position: absolute;
-  top: -55%;
-  right: -55%;
-  width: 150%;
-  height: 178%;
-  background: repeating-conic-gradient(
-    from 202deg at 100% 0%,
-    rgba(255, 230, 182, 0) 0deg,
-    rgba(255, 230, 182, 0.24) 0.45deg,
-    rgba(255, 230, 182, 0) 1.5deg,
-    rgba(255, 230, 182, 0) 3.4deg
-  );
-  -webkit-mask-image: radial-gradient(ellipse 82% 82% at 100% 0%, #000 5%, transparent 62%);
-  mask-image: radial-gradient(ellipse 82% 82% at 100% 0%, #000 5%, transparent 62%);
-  filter: blur(0.6px);
-  opacity: 1;
+  display: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/*  TECH STACK — FLOATING 3D KEYBOARD PANEL (Section 04)                      */
+/*  The keyboard itself is a real 3D object (TechKeyboard3D). This is just    */
+/*  the detail card that floats beside it via <Html>, fading with the board.  */
+/* ------------------------------------------------------------------------- */
+.kbd3d-panel {
+  width: 280px;
+  font-family: var(--font-sans);
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(15, 18, 27, 0.86), rgba(6, 8, 14, 0.9));
+  border: 1px solid rgba(200, 208, 220, 0.12);
+  border-left: 2px solid var(--accent, var(--amber));
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  user-select: none;
+  transition: opacity 0.15s linear;
+}
+.kbd3d-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  color: var(--accent, var(--amber));
+  margin-bottom: 0.55rem;
+}
+.kbd3d-name {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f4f6fb;
+}
+.kbd3d-group {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 251, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 0.18rem 0.45rem;
+}
+.kbd3d-desc {
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: rgba(244, 246, 251, 0.82);
+}
+.kbd3d-hint {
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 251, 0.4);
+}
+
+/* ------------------------------------------------------------------------- */
+/*  TECH STACK — centred section heading (fixed overlay, fades with section)  */
+/* ------------------------------------------------------------------------- */
+.kbd3d-title {
+  position: fixed;
+  top: 50%;
+  right: clamp(1.5rem, 5vw, 5.5rem);
+  text-align: right;
+  pointer-events: none;
+  z-index: 5;
+  width: max-content;
+  max-width: 44vw;
+  will-change: opacity, transform;
+}
+.kbd3d-title__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  color: var(--amber);
+  margin-bottom: 0.7rem;
+}
+.kbd3d-title__h {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(2rem, 5.2vw, 3.4rem);
+  letter-spacing: 0.015em;
+  line-height: 1;
+  color: var(--white);
+  text-shadow: 0 0 42px rgba(255, 179, 71, 0.28);
+}
+.kbd3d-title__sub {
+  margin-top: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }

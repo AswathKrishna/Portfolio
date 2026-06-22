@@ -1,25 +1,38 @@
 "use client";
 
-import { Suspense } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useEffect } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, AdaptiveDpr, Preload } from "@react-three/drei";
-import { useApp } from "@/lib/store";
+import { useApp, regressRef } from "@/lib/store";
 import { QUALITY, HEX, FOG } from "@/lib/theme";
 
 import CameraRig from "./CameraRig";
 import Effects from "./Effects";
 import AmbientParticles from "./AmbientParticles";
+import Starfield from "./Starfield";
 
 import IdentityCore from "./sections/IdentityCore";
-import SystemProfile from "./sections/SystemProfile";
 import JourneyTimeline from "./sections/JourneyTimeline";
-import ProjectsField from "./sections/ProjectsField";
-import SkillsWeb from "./sections/SkillsWeb";
-import EducationArchive from "./sections/EducationArchive";
+import FloatingAstronaut from "./sections/FloatingAstronaut";
+import TechKeyboard3D from "./sections/TechKeyboard3D";
 import MissionControl from "./sections/MissionControl";
+
+// Publishes r3f's performance.regress() to a module ref so the Lenis scroll
+// handler (which lives outside the Canvas) can trigger a temporary DPR drop.
+function PerfBridge() {
+  const regress = useThree((s) => s.performance.regress);
+  useEffect(() => {
+    regressRef.current = regress;
+    return () => {
+      regressRef.current = () => {};
+    };
+  }, [regress]);
+  return null;
+}
 
 export default function SceneCanvas() {
   const quality = useApp((s) => s.quality);
+  const qualityResolved = useApp((s) => s.qualityResolved);
   const q = QUALITY[quality];
 
   return (
@@ -35,6 +48,9 @@ export default function SceneCanvas() {
           depth: true,
         }}
         frameloop="always"
+        // regress() drops performance.current to `min` for `debounce` ms; paired
+        // with <AdaptiveDpr> below this halves rendered pixels while scrolling.
+        performance={{ min: 0.5, max: 1, debounce: 220 }}
       >
         <color attach="background" args={[0x05060a]} />
         <fog attach="fog" args={[FOG.color, 6, 46]} />
@@ -67,13 +83,16 @@ export default function SceneCanvas() {
           <directionalLight position={[5, 8, 6]} intensity={0.6} color={HEX.amber} />
 
           <AmbientParticles count={q.particles} />
+          {/* Visible star-dots for every section except the hero — fade in as
+              the camera leaves section 01 and stay lit down the corridor. */}
+          <Starfield quality={quality} />
 
           <IdentityCore quality={quality} />
-          <SystemProfile quality={quality} />
           <JourneyTimeline />
-          <ProjectsField />
-          <SkillsWeb quality={quality} />
-          <EducationArchive quality={quality} />
+          {quality !== "low" && <FloatingAstronaut quality={quality} />}
+          {/* Section 04 (Tech Stack) — a real mechanical keyboard floating in
+              space; press a key to reveal that tech in the floating panel. */}
+          <TechKeyboard3D quality={quality} />
           <MissionControl quality={quality} />
 
           <CameraRig />
@@ -82,6 +101,7 @@ export default function SceneCanvas() {
 
         <Effects />
         <AdaptiveDpr pixelated />
+        <PerfBridge />
       </Canvas>
     </div>
   );
