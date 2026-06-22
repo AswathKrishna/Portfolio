@@ -1,0 +1,12 @@
+{
+  // Serves the static Next.js export (`out/`) as a Cloudflare Worker.
+  // `npm run build` (next build with output: "export") generates `out/`,
+  // then `npx wrangler deploy` uploads it using this config.
+  "name": "portfolio",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./out",
+    // Serve out/404.html with a 404 status for unknown paths.
+    "not_found_handling": "404-page"
+  }
+}
